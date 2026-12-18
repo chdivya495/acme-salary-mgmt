@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createEmployee, createSalaryRecord } from "../../api";
+import axios from "axios";
 import { Button, Input, Select } from "../ui";
 import type { Department } from "../../types";
 import { X, UserPlus, ArrowRight, ArrowLeft, CheckCircle2, DollarSign } from "lucide-react";
@@ -33,18 +33,21 @@ export default function AddEmployeeModal({ departments, onClose }: Props) {
   const mutation = useMutation({
     mutationFn: async (payload: any) => {
       const { base_salary, bonus, pay_grade, salary_notes, ...empPayload } = payload;
-      const employee = await createEmployee(empPayload);
-      // Always create salary record (mandatory)
-      await createSalaryRecord(employee.id, {
-        base_salary: Number(base_salary),
-        bonus: bonus ? Number(bonus) : 0,
-        currency: empPayload.currency || "USD",
-        effective_date: empPayload.hire_date,
-        pay_grade,
-        notes: salary_notes || "Initial salary on hire",
-        created_by: "HR Manager",
-      });
-      return employee;
+      // Single transactional request — backend creates employee + salary atomically
+      const { data } = await axios.post(
+        `${import.meta.env.VITE_API_URL || "http://localhost:3001/api/v1"}/employees`,
+        {
+          employee: empPayload,
+          salary: {
+            base_salary: Number(base_salary),
+            bonus: bonus ? Number(bonus) : 0,
+            currency: empPayload.currency || "USD",
+            pay_grade,
+            notes: salary_notes || "Initial salary on hire",
+          },
+        }
+      );
+      return data;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["employees"] });

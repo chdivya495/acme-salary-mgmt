@@ -70,7 +70,7 @@ export default function DashboardPage() {
           gradient
         />
         <StatCard
-          label="Monthly Payroll"
+          label="Annual Payroll (Active)"
           value={`$${((overview?.annual_payroll_usd ?? 0) / 1_000_000).toFixed(1)}M`}
           sub="base salaries only"
           icon={<TrendingUp className="h-5 w-5" />}
