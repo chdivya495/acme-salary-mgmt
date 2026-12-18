@@ -9,15 +9,12 @@ RUN apt-get update -qq && apt-get install -y \
 WORKDIR /app
 
 COPY Gemfile Gemfile.lock ./
-RUN bundle install --without development test
+RUN bundle config set --local without 'development test' && bundle install
 
 COPY . .
 
-RUN bundle exec rails assets:precompile 2>/dev/null || true
-
 EXPOSE 3001
 
-# On startup: migrate, seed if empty, then start server
 CMD bundle exec rails db:migrate && \
     bundle exec rails runner "Employee.count == 0 && Rails.application.load_seed" && \
     bundle exec rails server -p ${PORT:-3001} -b 0.0.0.0
