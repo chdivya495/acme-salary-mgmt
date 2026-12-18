@@ -4,6 +4,10 @@ A full-stack web application for managing salary data for 10,000 employees acros
 
 **Stack:** Ruby on Rails 7.1 (API) · React + TypeScript · SQLite3 · Tailwind CSS · Recharts
 
+🌐 **Live Demo:** [https://acme-salary-mgmt.vercel.app](https://acme-salary-mgmt.vercel.app)
+
+📁 **Repo:** [https://github.com/chdivya495/acme-salary-mgmt](https://github.com/chdivya495/acme-salary-mgmt)
+
 ---
 
 ## Screenshots
@@ -76,10 +80,10 @@ bundle exec rspec --format documentation
    ```
    RAILS_ENV=production
    SECRET_KEY_BASE=<run: bundle exec rails secret>
-   FRONTEND_URL=https://your-app.vercel.app
+   FRONTEND_URL=https://acme-salary-mgmt.vercel.app
    ```
-4. Railway auto-detects Dockerfile and runs:
-   `bundle exec rails db:migrate && rails db:seed && rails server`
+4. Settings → Volumes → Mount at `/data` (keeps SQLite data across redeploys)
+5. Railway auto-detects Dockerfile and runs migrate + seed on startup
 
 ### Frontend → Vercel
 
@@ -89,7 +93,7 @@ bundle exec rspec --format documentation
    ```
    VITE_API_URL=https://your-railway-app.up.railway.app/api/v1
    ```
-4. Deploy — Vercel uses `vercel.json` config automatically
+4. Deploy — `vercel.json` handles SPA routing automatically
 
 ---
 

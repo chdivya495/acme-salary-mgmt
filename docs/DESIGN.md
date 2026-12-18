@@ -80,11 +80,21 @@ salary_records.base_salary * COALESCE(fx_rates.usd_rate, 1.0)
 
 **Why:** Salary history references the employee. Hard deleting would orphan history. Termination is also the accurate business event.
 
-### 4. Analytics Computed in SQL, Percentiles in Ruby
+### 4. Analytics via Service Layer, Percentiles in Ruby
 
-Aggregates (AVG, SUM, MIN, MAX, COUNT) are computed in a single SQL query per endpoint. Percentiles (P25/P75/P90) require sorted arrays and are computed in Ruby after the SQL fetch.
+All analytics business logic lives in `app/services/salary_analytics_service.rb`. The controller is a thin delegator — 47 lines, no logic.
 
-**Why:** SQLite lacks a native `PERCENTILE_CONT` function. For the data size (8K–10K rows) this is fast enough (~100ms). On PostgreSQL, all of this would be SQL.
+```
+AnalyticsController (47 lines)   ← thin JSON renderer
+        ↓
+SalaryAnalyticsService           ← all computation
+  .current_usd_salaries          ← single base query, reused by all methods
+  .overview / .country_breakdown / .gender_pay_gap / .pay_insights ...
+```
+
+**Why a service:** The original controller grew to 357 lines mixing SQL, percentile math, and outlier detection. Extracting to a service makes each method independently unit-testable. It also enforces the rule that within-group comparisons (title+level+country) happen in one place.
+
+Percentiles (P25/P75/P90) are computed in Ruby on a sorted array — SQLite lacks `PERCENTILE_CONT`. At 8K–10K rows this runs in ~300ms. On PostgreSQL this would be pure SQL.
 
 ### 5. API Versioning
 
