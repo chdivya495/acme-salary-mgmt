@@ -6,11 +6,14 @@ backend/log/*
 backend/tmp/*
 backend/.env
 backend/vendor/bundle
+backend/config/master.key
+backend/config/credentials/*.key
 
 # Frontend
 frontend/node_modules
 frontend/dist
 frontend/.env.local
+frontend/.env.production
 
 # General
 .DS_Store
