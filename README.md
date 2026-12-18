@@ -29,15 +29,12 @@ A full-stack web application for managing salary data for 10,000 employees acros
 
 ### Prerequisites
 
-- Ruby 3.2+
-- Rails 7.1+
-- Node.js 18+
-- Bundler
+- Ruby 3.2+, Rails 7.1+, Node.js 18+, Bundler
 
 ### 1. Clone & Setup
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/chdivya495/acme-salary-mgmt.git
 cd acme-salary-mgmt
 ```
 
@@ -51,26 +48,48 @@ rails db:seed          # Seeds 10,000 employees (~30s)
 rails server -p 3001
 ```
 
-The API will be available at `http://localhost:3001`
-
 ### 3. Frontend
 
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev            # http://localhost:5173
 ```
-
-The UI will be available at `http://localhost:5173`
 
 ### 4. Run Tests
 
 ```bash
 cd backend
 bundle exec rspec --format documentation
+# Expected: 56 examples, 0 failures
 ```
 
-Expected: **56 examples, 0 failures**
+---
+
+## Deployment
+
+### Backend → Railway
+
+1. Go to [railway.app](https://railway.app) → New Project → Deploy from GitHub repo
+2. Set root directory to `backend/`
+3. Add environment variables:
+   ```
+   RAILS_ENV=production
+   SECRET_KEY_BASE=<run: bundle exec rails secret>
+   FRONTEND_URL=https://your-app.vercel.app
+   ```
+4. Railway auto-detects Dockerfile and runs:
+   `bundle exec rails db:migrate && rails db:seed && rails server`
+
+### Frontend → Vercel
+
+1. Go to [vercel.com](https://vercel.com) → Import GitHub repo
+2. Set root directory to `frontend/`
+3. Add environment variable:
+   ```
+   VITE_API_URL=https://your-railway-app.up.railway.app/api/v1
+   ```
+4. Deploy — Vercel uses `vercel.json` config automatically
 
 ---
 

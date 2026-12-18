@@ -1,0 +1,10 @@
+.git
+log/
+tmp/
+storage/*.sqlite3
+storage/*.sqlite3-shm
+storage/*.sqlite3-wal
+spec/
+test/
+.env
+*.md
