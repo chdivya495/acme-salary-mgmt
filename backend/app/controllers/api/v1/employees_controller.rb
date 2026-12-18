@@ -32,8 +32,22 @@ module Api
       end
 
       def create
-        employee = Employee.create!(employee_params)
-        render json: employee_json(employee), status: :created
+        ActiveRecord::Base.transaction do
+          employee = Employee.create!(employee_params)
+
+          # Salary is mandatory — create atomically in same transaction
+          if params[:salary].present?
+            employee.salary_records.create!(
+              salary_params.merge(
+                effective_date: employee.hire_date,
+                created_by: "HR Manager"
+              )
+            )
+            employee.update_column(:currency, params[:salary][:currency] || "USD")
+          end
+
+          render json: employee_json(employee), status: :created
+        end
       end
 
       def update
@@ -96,6 +110,12 @@ module Api
           :gender, :date_of_birth, :hire_date, :job_title,
           :employment_type, :status, :department_id,
           :country, :city, :currency
+        )
+      end
+
+      def salary_params
+        params.require(:salary).permit(
+          :base_salary, :bonus, :currency, :pay_grade, :notes
         )
       end
     end

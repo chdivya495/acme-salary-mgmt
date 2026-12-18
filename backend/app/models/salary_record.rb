@@ -43,6 +43,13 @@ class SalaryRecord < ApplicationRecord
 
   def close_previous_record
     previous = employee.salary_records.where(end_date: nil).last
-    previous&.update_column(:end_date, effective_date - 1.day)
+    return unless previous
+    # Guard: don't allow backdated records to push end_date before effective_date
+    if effective_date > previous.effective_date
+      previous.update_column(:end_date, effective_date - 1.day)
+    else
+      errors.add(:effective_date, "cannot be earlier than the current salary record's effective date (#{previous.effective_date})")
+      throw :abort
+    end
   end
 end
